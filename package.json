@@ -1,0 +1,22 @@
+{
+  "name": "fuentes",
+  "version": "1.0.0",
+  "description": "Este repositorio contiene las definiciones de las fuentes de datos del Hub de Datos, una plataforma colaborativa para agregar, organizar y visualizar datos públicos de series temporales de Chile.",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "test:collector": "tsx scripts/test-collector.ts"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "MIT",
+  "type": "commonjs",
+  "devDependencies": {
+    "@types/node": "^24.10.1",
+    "tsx": "^4.19.2",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "cheerio": "^1.1.2"
+  }
+}

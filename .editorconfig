@@ -1,0 +1,30 @@
+# EditorConfig for fuentes/ directory
+# https://editorconfig.org
+
+root = true
+
+# All files - general settings
+[*]
+charset = utf-8
+end_of_line = lf
+insert_final_newline = true
+trim_trailing_whitespace = true
+
+# TypeScript and JavaScript files
+[*.{ts,js}]
+indent_style = tab
+indent_size = 8
+tab_width = 8
+
+# JSON files
+[*.json]
+indent_style = tab
+indent_size = 8
+tab_width = 8
+
+# Markdown files
+[*.md]
+indent_style = tab
+indent_size = 8
+tab_width = 8
+trim_trailing_whitespace = false

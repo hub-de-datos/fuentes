@@ -1,0 +1,30 @@
+{
+	"id": "banco-central-ipc",
+	"name": "IPC Variación Mensual - Banco Central",
+	"short_name": "IPC",
+	"description": "Índice de Precios al Consumidor (IPC), variación mensual respecto al período anterior. Serie histórica desde 1928 publicada por el Banco Central de Chile.",
+	"organization": "Banco Central de Chile",
+	"source_url": "https://si3.bcentral.cl/indicadoressiete/secure/Serie.aspx?gcode=IPC&param=UQBSAEYAYwAxAFIARABYADAALQBqAHAAWABKAHEAcQBzAHAAQgB4ADcATwBHAGIAMgBfAEwATgBOAHIAWQA1ACMAZwBsAC4AeABtAEwATQBsAHcAdQBvAGQARwBQAGUARQBvAG0ASwB4AEQAbABTAGgARgAxAGUAQgBxAHkAcwA5AG8ARQAzAGgAMQBPAFQARgBSAEwASABZAE0ARgBKAFoAMwBmAHYATgBoAGMANQBpAE8ANwBFAGMAJAA=",
+	"license": "Datos Públicos - Banco Central de Chile",
+	"update_frequency": "mensual",
+	"schedule": "monthly",
+	"data_format": {
+		"timestamp_field": "timestamp",
+		"value_field": "value",
+		"metadata_fields": [
+			"tipo",
+			"fuente"
+		]
+	},
+	"historical_range": {
+		"from": "1928-01-01",
+		"to": "present"
+	},
+	"technical_details": {
+		"method": "web_scraping",
+		"format": "html_table",
+		"table_id": "gr",
+		"authentication": "not_required",
+		"data_type": "variacion_porcentual_mensual"
+	}
+}
