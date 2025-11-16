@@ -1,0 +1,35 @@
+{
+	"id": "sii-uf",
+	"name": "Unidad de Fomento (UF) - SII",
+	"short_name": "UF",
+	"description": "Unidad de Fomento (UF), unidad de cuenta indexada a la inflación expresada en pesos chilenos. Valores diarios desde 1990 publicados por el Servicio de Impuestos Internos (SII).",
+	"organization": "Servicio de Impuestos Internos (SII)",
+	"source_url": "https://www.sii.cl/valores_y_fechas/uf/",
+	"license": "Datos Públicos - SII Chile",
+	"update_frequency": "diaria",
+	"schedule": "daily",
+	"data_format": {
+		"timestamp_field": "timestamp",
+		"value_field": "value",
+		"metadata_fields": [
+			"tipo",
+			"unidad",
+			"fuente"
+		]
+	},
+	"historical_range": {
+		"from": "1990-01-01",
+		"to": "present"
+	},
+	"technical_details": {
+		"method": "web_scraping",
+		"format": "html_table",
+		"table_class": "table table-hover table-bordered",
+		"authentication": "not_required",
+		"data_type": "valor_absoluto_diario",
+		"unit": "pesos_chilenos",
+		"url_pattern_2013_onwards": "https://www.sii.cl/valores_y_fechas/uf/uf{year}.htm",
+		"url_pattern_1990_2012": "https://www.sii.cl/pagina/valores/uf/uf{year}.htm",
+		"notes": "Full historical data available from 1990. SII changed URL structure in 2013."
+	}
+}

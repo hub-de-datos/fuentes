@@ -1,4 +1,4 @@
-# Unidad de Fomento (UF) - Banco Central de Chile
+# Unidad de Fomento (UF) - Servicio de Impuestos Internos (SII)
 
 ## Descripción
 
@@ -10,20 +10,22 @@ La UF es ampliamente utilizada en Chile para:
 - Inversiones y ahorros
 - Cálculos tributarios y legales
 
-Este collector obtiene los **valores diarios de la UF en pesos chilenos**, con datos históricos disponibles desde 1977.
+Este collector obtiene los **valores diarios de la UF en pesos chilenos**, con datos históricos disponibles desde 1990 del Servicio de Impuestos Internos (SII).
 
 ## Fuente Original
 
-- **Organización**: Banco Central de Chile
-- **URL**: https://si3.bcentral.cl/indicadoressiete/secure/Serie.aspx?gcode=UF&param=RABmAFYAWQB3AGYAaQBuAEkALQAzADUAbgBNAGgAaAAkADUAVwBQAC4AbQBYADAARwBOAGUAYwBjACMAQQBaAHAARgBhAGcAUABTAGUAYwBsAEMAMQA0AE0AawBLAF8AdQBDACQASABzAG0AXwA2AHQAawBvAFcAZwBKAEwAegBzAF8AbgBMAHIAYgBDAC4ARQA3AFUAVwB4AFIAWQBhAEEAOABkAHkAZwAxAEEARAA=
-- **Formato**: HTML (tabla de datos diarios)
-- **Licencia**: Datos Públicos - Banco Central de Chile
+- **Organización**: Servicio de Impuestos Internos (SII)
+- **URL Base**: https://www.sii.cl/valores_y_fechas/uf/
+- **URL Pattern (2013+)**: https://www.sii.cl/valores_y_fechas/uf/uf{year}.htm
+- **URL Pattern (1990-2012)**: https://www.sii.cl/pagina/valores/uf/uf{year}.htm
+- **Formato**: HTML (tablas de datos diarios por mes)
+- **Licencia**: Datos Públicos - SII Chile
 - **Autenticación**: No requerida
 
 ## Especificaciones Técnicas
 
 ### ID de la Fuente
-`banco-central-uf`
+`sii-uf`
 
 ### Frecuencia de Actualización
 - **Frecuencia de la fuente**: Diaria
@@ -42,20 +44,20 @@ Este collector obtiene los **valores diarios de la UF en pesos chilenos**, con d
 {
   "tipo": "valor_diario",
   "unidad": "pesos_chilenos",
-  "fuente": "indicadores_diarios_bcentral"
+  "fuente": "sii"
 }
 ```
 
 ### Rango Histórico
-- **Datos disponibles desde**: 1977-01-01
+- **Datos disponibles desde**: 1990-01-01
 - **Datos disponibles hasta**: Presente (actualización diaria)
-- **Nota**: Actualmente el collector solo obtiene datos del año actual. La implementación de fetching histórico multi-año está pendiente.
+- **Nota**: El collector obtiene datos históricos completos desde 1990 usando URLs simples del SII.
 
 ## Consideraciones de Calidad
 
 ### Confiabilidad
-- **Muy Alta**: Fuente oficial del Banco Central de Chile
-- **Histórica**: Serie con casi 50 años de datos
+- **Muy Alta**: Fuente oficial del Servicio de Impuestos Internos
+- **Histórica**: Datos desde 1990
 - **Actualización puntual**: Valores publicados diariamente
 - **Referencia legal**: Valor oficial para contratos y operaciones financieras
 
@@ -77,33 +79,23 @@ Este collector obtiene los **valores diarios de la UF en pesos chilenos**, con d
 
 ### Respuesta HTML Original
 
-La página contiene una tabla HTML con la siguiente estructura:
+La página contiene tablas HTML organizadas por mes:
 
 ```html
-<table id="gr">
-  <thead>
-    <tr>
-      <th>Día</th>
-      <th>Enero</th>
-      <th>Febrero</th>
-      <!-- ... otros meses ... -->
-      <th>Diciembre</th>
-    </tr>
-  </thead>
+<table class="table table-hover table-bordered">
   <tbody>
     <tr>
-      <td>1</td>
-      <td>38.419,17</td>
-      <td>38.381,93</td>
-      <!-- ... -->
+      <th colspan='6'><h2>Enero</h2></th>
     </tr>
     <tr>
-      <td>2</td>
-      <td>38.421,65</td>
-      <td>38.379,45</td>
-      <!-- ... -->
+      <th>1</th>
+      <td>38.419,17</td>
+      <th>11</th>
+      <td>38.367,21</td>
+      <th>21</th>
+      <td>38.391,94</td>
     </tr>
-    <!-- ... días 3-31 ... -->
+    <!-- ... más filas ... -->
   </tbody>
 </table>
 ```
@@ -117,13 +109,13 @@ La página contiene una tabla HTML con la siguiente estructura:
 
 ```json
 {
-  "source_id": "banco-central-uf",
+  "source_id": "sii-uf",
   "timestamp": "2025-01-01T00:00:00Z",
   "value": 38419.17,
   "metadata": {
     "tipo": "valor_diario",
     "unidad": "pesos_chilenos",
-    "fuente": "indicadores_diarios_bcentral"
+    "fuente": "sii"
   }
 }
 ```
@@ -135,22 +127,25 @@ La página contiene una tabla HTML con la siguiente estructura:
 - **Librería**: `cheerio` para parsing HTML
 - **Sin autenticación**: No requiere credenciales
 
-### Estructura de la Tabla HTML
-- Tabla con id `gr`
-- Primera fila: cabecera con "Día" y nombres de meses (Enero, Febrero, etc.)
-- Filas siguientes: día (1-31) en primera columna, valores mensuales en columnas siguientes
+### Estructura de la Tabla HTML (SII)
+- Múltiples tablas, una por mes (class `table table-hover table-bordered`)
+- Cada tabla tiene header con nombre del mes en español
+- Filas organizadas en 3 columnas de pares día-valor
+- Ejemplo: `<th>1</th><td>38.419,17</td><th>11</th><td>38.367,21</td><th>21</th><td>38.391,94</td>`
 - Celdas vacías para días que no existen en un mes (ej: 31 de febrero)
 
 ### Parsing
-1. Fetch HTML de la URL
-2. Extraer tabla con id="gr"
-3. Extraer headers (nombres de meses)
-4. Iterar sobre filas de datos (días 1-31)
-5. Para cada fila:
-   - Primera celda = día del mes
-   - Celdas siguientes = valores por mes
-6. Expandir a data points diarios: (año, mes, día, valor)
-7. Transformar a timestamp UTC
+1. Generar URL según el año (patrón 2013+ o 1990-2012)
+2. Fetch HTML de la URL
+3. Seleccionar todas las tablas con class `table table-hover table-bordered`
+4. Para cada tabla:
+   - Extraer nombre del mes del header (`<th><h2>Enero</h2></th>`)
+   - Mapear nombre a número de mes (1-12)
+5. Para cada fila de la tabla:
+   - Extraer pares día-valor de las celdas
+   - Procesar 3 pares por fila (día 1-10, 11-20, 21-31)
+6. Validar y parsear cada valor numérico (formato chileno)
+7. Crear timestamp UTC para cada fecha válida
 8. Yield cada registro válido
 
 ### Validación de Datos
@@ -209,46 +204,45 @@ for await (const record of collect({ lastDate: new Date('2024-12-31') })) {
 }
 ```
 
-**Limitación actual**: Por el momento, el fetching incremental solo funciona para el año actual. La implementación de fetching histórico multi-año está pendiente debido a la complejidad del mecanismo de selección de año en la página ASP.NET.
+**Fetching histórico completo**: El collector puede obtener datos desde 1990 hasta el presente. El fetching incremental optimiza las solicitudes obteniendo solo los años necesarios desde la última fecha conocida.
 
 ## Limitaciones
 
-1. **Solo año actual**: La implementación actual solo obtiene datos del año en curso. El fetching de años históricos (1977-presente) está pendiente de implementar.
+1. **Datos desde 1990**: El SII solo publica datos desde 1990. Para datos anteriores (1977-1989), se requeriría usar el Banco Central u otra fuente.
 
 2. **Dependencia HTML**: Cambios en la estructura de la página pueden romper el scraping.
 
-3. **Selector de año ASP.NET**: La página usa un complejo mecanismo ASP.NET con ViewState para cambiar de año, lo que dificulta el acceso programático a años históricos.
+3. **Cambio de URL en 2013**: El SII cambió la estructura de URLs en 2013, requiriendo lógica para manejar ambos patrones.
 
 4. **Días festivos**: La tabla puede tener valores repetidos en días festivos (usan el valor del último día hábil).
 
 ## Roadmap de Mejoras
 
-### Prioridad Alta
-- [ ] Implementar fetching multi-año para obtener datos históricos completos (1977-presente)
-- [ ] Investigar y documentar el mecanismo de POST para seleccionar años en la página ASP.NET
-
 ### Prioridad Media
 - [ ] Añadir validación de días festivos chilenos
 - [ ] Implementar cache para reducir requests repetidos
 - [ ] Añadir tests unitarios específicos para parsing de formato chileno
+- [ ] Considerar agregar datos 1977-1989 desde otra fuente (Banco Central)
 
 ### Prioridad Baja
-- [ ] Considerar API alternativa (BDE del Banco Central) si está disponible
 - [ ] Añadir metadata con información de días festivos
+- [ ] Implementar fallback al Banco Central si SII no está disponible
 
 ## Alternativas
 
-Para obtener datos históricos completos mientras se implementa el fetching multi-año:
-- **Manual**: Descargar tablas por año manualmente y cargarlas
+Fuentes alternativas para datos de UF:
+- **Banco Central de Chile**: Datos desde 1977, pero requiere manejar ASP.NET complejo
 - **API BDE del Banco Central**: Requiere autenticación pero proporciona acceso programático completo
+- **CMF Chile API**: API alternativa con valores de UF
 - **Datasets públicos**: Existen datasets CSV con históricos de UF en repositorios públicos
 
 ## Referencias
 
+- [Valores de la UF - SII](https://www.sii.cl/valores_y_fechas/uf/)
+- [Valores de la UF 2025 - SII](https://www.sii.cl/valores_y_fechas/uf/uf2025.htm)
+- [¿Qué es la UF? - Banco Central](https://www.bcentral.cl/areas/estadisticas/uf-e-ipc)
 - [Indicadores Diarios - Banco Central](https://si3.bcentral.cl/indicadoressiete/)
-- [¿Qué es la UF?](https://www.bcentral.cl/areas/estadisticas/uf-e-ipc)
 - [Base de Datos Estadísticos (BDE)](https://si3.bcentral.cl/Siete/)
-- [Valor oficial de la UF](https://www.sii.cl/valores_y_fechas/uf/uf2025.htm)
 
 ## Uso Práctico
 
